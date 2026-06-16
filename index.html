@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>月光宝盒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Liu+Jian+Mao+Cao&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-warm: #f5efe0;
+  --bg-parchment: #ede3d0;
+  --wood-dark: #6b4226;
+  --wood-mid: #8b5e3c;
+  --wood-light: #a67c52;
+  --ink-dark: #3a2a1a;
+  --ink-mid: #5c4033;
+  --gold-dim: #b8976e;
+  --gold-soft: #d4b886;
+  --moon-glow: #f0e6c8;
+  --text-primary: #3a2a1a;
+  --text-secondary: #6b5040;
+  --text-subtle: #9b8570;
+  --accent-subtle: #c4a87c;
+  --box-width: 190px;
+  --box-height: 150px;
+  --box-depth: 90px;
+}
+
+html, body {
+  width: 100%; min-height: 100vh; min-height: 100dvh;
+  font-family: 'ZCOOL XiaoWei', 'STSong', 'SimSun', 'Noto Serif SC', serif;
+  background: var(--bg-warm);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  display: flex; justify-content: center;
+}
+
+/* Parchment texture background */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(210,180,140,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(200,170,130,0.1) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,94,60,0.03) 2px, rgba(139,94,60,0.03) 3px);
+}
+
+.app-container {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 428px; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 16px 16px;
+  overflow: hidden;
+}
+
+/* ===== STATE MANAGEMENT ===== */
+.state { display: none; width: 100%; flex: 1; flex-direction: column; align-items: center; }
+.state.active { display: flex; }
+
+/* ===== STATE 1: INITIAL ===== */
+#state-initial { justify-content: flex-start; padding-top: 8px; }
+
+/* --- Time Selection Plaques --- */
+.plaque-section {
+  width: 100%; text-align: center; margin-bottom: 10px;
+}
+.guide-heading {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 24px; color: var(--ink-dark);
+  text-align: center; letter-spacing: 4px;
+  margin-bottom: 16px; margin-top: 4px;
+  font-weight: normal;
+  padding: 8px 6px;
+}
+.plaque-list {
+  display: flex; justify-content: center;
+  gap: 12px; padding: 0 4px;
+  flex-wrap: nowrap; /* 5个签横排一行不换行 */
+}
+.plaque {
+  position: relative;
+  width: 34px; min-width: 34px; height: 115px; /* 细长竖签，统一宽度 */
+  background: linear-gradient(175deg, #8b6914 0%, #6b4f1a 15%, #7a5c24 40%, #5a3e18 70%, #4a3010 100%);
+  border-radius: 4px 4px 6px 6px;
+  cursor: pointer; user-select: none;
+  box-shadow:
+    2px 3px 6px rgba(60,30,10,0.35),
+    inset 0 1px 0 rgba(180,150,100,0.2),
+    inset 0 -2px 4px rgba(0,0,0,0.2);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.25s ease;
+  writing-mode: vertical-rl; text-orientation: upright; /* 竖排文字 */
+  text-align: center;
+  display: flex; flex-direction: row; align-items: center; justify-content: center;
+  gap: 4px; padding: 10px 0;
+  /* Wood grain simulation */
+  background-image:
+    linear-gradient(175deg, #8b6914 0%, #6b4f1a 15%, #7a5c24 40%, #5a3e18 70%, #4a3010 100%),
+    repeating-linear-gradient(2deg, transparent, transparent 1px, rgba(255,255,255,0.02) 1px, rgba(255,255,255,0.02) 2px),
+    repeating-linear-gradient(88deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px);
+}
+.plaque::before {
+  content: '';
+  position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+  width: 14px; height: 14px;
+  background: radial-gradient(circle, rgba(180,150,100,0.5) 0%, rgba(100,70,30,0.3) 100%);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.plaque::after {
+  content: '';
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  width: 26px; height: 3px;
+  background: linear-gradient(to bottom, rgba(200,170,120,0.3), transparent);
+  border-radius: 50%;
+}
+.plaque:hover {
+  transform: translateY(-3px);
+  box-shadow: 3px 5px 10px rgba(60,30,10,0.4), inset 0 1px 0 rgba(200,170,120,0.3);
+}
+.plaque:active {
+  transform: translateY(0px) scale(0.96);
+  transition: transform 0.08s ease;
+}
+.plaque.selected {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 3px var(--gold-dim),
+    0 0 18px rgba(200,160,100,0.45),
+    3px 6px 12px rgba(60,30,10,0.35);
+  background: linear-gradient(175deg, #9b7920 0%, #7a5a20 20%, #8a6c2c 45%, #6a4a1e 75%, #5a3e14 100%);
+}
+.plaque-num {
+  font-family: 'ZCOOL XiaoWei', 'KaiTi', 'STKaiti', serif;
+  font-size: 20px; font-weight: bold; color: #e8d5a8;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5), 0 0 4px rgba(200,170,120,0.2);
+  letter-spacing: 0; line-height: 1; margin-bottom: 0;
+}
+.plaque-unit {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 12px; color: #c4a878;
+  letter-spacing: 0; line-height: 1;
+}
+
+/* ===== 法器灵气光晕 ===== */
+.box-aura {
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 160px; height: 130px;
+  background: radial-gradient(ellipse, rgba(220,180,80,0.30) 0%, rgba(200,160,60,0.12) 40%, transparent 70%);
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  animation: auraPulse 4s ease-in-out infinite;
+}
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+.box-halo-ring {
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 150px; height: 130px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  border: 1px solid rgba(200,160,80,0.20);
+  box-shadow: 0 0 10px rgba(200,160,80,0.12), 0 0 25px rgba(200,150,60,0.06);
+  animation: haloSpin 15s linear infinite;
+}
+.box-halo-ring::before {
+  content: '';
+  position: absolute; top: -3px; left: 50%; transform: translateX(-50%);
+  width: 5px; height: 5px;
+  background: rgba(220,180,80,0.5);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(220,180,80,0.35);
+}
+@keyframes haloSpin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ===== 月光宝盒 — 整体容器 ===== */
+.box-stage {
+  position: relative; width: 100%; height: 200px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 6px;
+}
+.box-scene {
+  position: relative;
+  width: var(--box-width); height: var(--box-height);
+}
+
+/* ===== 盒身（Body）— 胡桃木色，厚重感 ===== */
+.box-body {
+  position: absolute; bottom: 0; left: 0;
+  width: var(--box-width); height: calc(var(--box-height) * 0.55);
+  border-radius: 2px 2px 5px 5px;
+  z-index: 2; overflow: hidden;
+
+  /* 胡桃木多层渐变 — 暖棕色调 */
+  background:
+    repeating-linear-gradient(85deg, transparent 0px, transparent 3px,
+      rgba(0,0,0,0.035) 3px, rgba(0,0,0,0.035) 4px),
+    repeating-linear-gradient(0deg, transparent 0px, transparent 8px,
+      rgba(255,255,255,0.015) 8px, rgba(255,255,255,0.015) 10px),
+    linear-gradient(180deg,
+      #A0785A 0%, #96704A 12%, #8B6545 30%,
+      #7A5535 55%, #6B4528 75%, #5A3820 92%, #4A2E18 100%);
+
+  border: 1px solid rgba(90,60,30,0.35);
+  box-shadow:
+    0 8px 24px rgba(30,15,8,0.55),
+    0 3px 8px rgba(30,15,8,0.35),
+    inset 0 2px 4px rgba(210,180,140,0.10),
+    inset 0 -3px 8px rgba(0,0,0,0.25),
+    inset 0 0 0 2px rgba(160,120,70,0.12);
+}
+/* 盒身正面月牙图案 */
+.box-body::before {
+  content: '☽';
+  position: absolute; top: 44%; left: 54%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  color: rgba(200,170,120,0.40);
+  text-shadow: 0 0 8px rgba(180,150,90,0.25);
+  pointer-events: none;
+}
+/* 盒身底部梵文 */
+.box-body::after {
+  content: 'ཨོཾ';
+  position: absolute; bottom: 4px; right: 8px;
+  font-size: 9px;
+  color: rgba(180,150,100,0.22);
+  pointer-events: none;
+}
+/* 竖排"月光宝盒"文字 */
+.box-body-text {
+  position: absolute; top: 50%; left: 10px;
+  transform: translateY(-50%);
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 10px;
+  color: rgba(190,160,110,0.35);
+  writing-mode: vertical-rl; text-orientation: upright;
+  letter-spacing: 3px; pointer-events: none; z-index: 2;
+  white-space: nowrap; line-height: 1;
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+/* 四角梵文 */
+.box-sanskrit-tl { position:absolute; top:3px; left:7px; font-size:10px; color:rgba(200,170,110,0.28); pointer-events:none; z-index:2; }
+.box-sanskrit-tr { position:absolute; top:3px; right:7px; font-size:10px; color:rgba(200,170,110,0.28); pointer-events:none; z-index:2; }
+.box-sanskrit-bl { position:absolute; bottom:3px; left:7px; font-size:10px; color:rgba(200,170,110,0.22); pointer-events:none; z-index:2; }
+.box-sanskrit-br { position:absolute; bottom:3px; right:7px; font-size:10px; color:rgba(200,170,110,0.22); pointer-events:none; z-index:2; }
+
+/* ===== 盒子内部空腔（Interior Cavity）=====
+   位于盒身内部、被盖子遮住的区域。
+   开盖后显示：深色空腔 + 裂缝光芒。
+*/
+.box-interior {
+  position: absolute; bottom: 0; left: 0;
+  width: var(--box-width); height: calc(var(--box-height) * 0.55);
+  background:
+    /* 空腔深度感 — 四周暗、中央稍亮 */
+    radial-gradient(ellipse 80% 70% at 50% 55%,
+      #1a120a 0%, #120c06 50%, #0a0603 100%
+    );
+  border-radius: 1px 1px 4px 4px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.4s;
+  overflow: hidden;
+}
+.box-interior.revealed { opacity: 1; }
+
+/* 内部空腔的上边缘内衬线 — 增加真实感 */
+.box-interior::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg,
+    rgba(120,80,40,0.3), rgba(160,120,70,0.2), rgba(120,80,40,0.3)
+  );
+}
+/* 空腔底部的绒布质感暗示 */
+.box-interior::after {
+  content: '';
+  position: absolute; bottom: 0; left: 5%; right: 5%; height: 60%;
+  background: radial-gradient(ellipse at center,
+    rgba(60,45,30,0.15) 0%, transparent 70%
+  );
+  border-radius: 2px;
+}
+
+/* ===== 裂缝光芒效果 ===== */
+.box-glow-crack {
+  position: relative; width: 100%; height: 100%;
+}
+/* 中央垂直光缝 */
+.box-glow-crack::before {
+  content: '';
+  position: absolute; top: 6%; left: 50%; transform: translateX(-50%);
+  width: 1.5px; height: 88%;
+  background: linear-gradient(to bottom,
+    transparent 0%, rgba(255,245,220,0.15) 12%,
+    rgba(255,250,235,0.80) 35%, rgba(255,255,245,1) 50%,
+    rgba(255,250,235,0.80) 65%, rgba(255,245,220,0.15) 88%, transparent 100%
+  );
+  box-shadow:
+    0 0 12px 4px rgba(255,240,200,0.65),
+    0 0 28px 10px rgba(255,220,150,0.35),
+    0 0 55px 18px rgba(255,200,100,0.15);
+  animation: crackGlow 2.5s ease-in-out infinite;
+}
+/* 放射光线 */
+.box-glow-crack::after {
+  content: '';
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 120px; height: 120px;
+  background: conic-gradient(
+    from 12deg,
+    transparent 0deg, rgba(255,230,150,0.07) 3deg, transparent 6deg,
+    transparent 28deg, rgba(255,230,150,0.11) 31deg, transparent 34deg,
+    transparent 58deg, rgba(255,230,150,0.05) 61deg, transparent 64deg,
+    transparent 88deg, rgba(255,230,150,0.09) 91deg, transparent 94deg,
+   transparent 118deg, rgba(255,230,150,0.06) 121deg, transparent 124deg,
+    transparent 148deg, rgba(255,230,150,0.11) 151deg, transparent 154deg,
+    transparent 178deg, rgba(255,230,150,0.05) 181deg, transparent 184deg,
+    transparent 208deg, rgba(255,230,150,0.09) 211deg, transparent 214deg,
+    transparent 238deg, rgba(255,230,150,0.07) 241deg, transparent 244deg,
+    transparent 268deg, rgba(255,230,150,0.11) 271deg, transparent 274deg,
+    transparent 298deg, rgba(255,230,150,0.06) 301deg, transparent 304deg,
+    transparent 328deg, rgba(255,230,150,0.09) 331deg, transparent 334deg
+  );
+  animation: rayPulse 3s ease-in-out infinite;
+}
+@keyframes crackGlow {
+  0%, 100% { box-shadow: 0 0 12px 4px rgba(255,240,200,0.65), 0 0 28px 10px rgba(255,220,150,0.35), 0 0 55px 18px rgba(255,200,100,0.15); }
+  50% { box-shadow: 0 0 18px 6px rgba(255,248,218,0.82), 0 0 42px 14px rgba(255,228,165,0.48), 0 0 75px 26px rgba(255,212,120,0.28); }
+}
+@keyframes rayPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.82; }
+}
+
+
+/* ===== 开启光点 — 从盒子内部升起 ===== */
+.box-orb {
+  position: absolute;
+  bottom: 20%; left: 50%;
+  transform: translate(-50%, 0);
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%,
+    rgba(255,255,240,1) 0%,
+    rgba(255,240,200,0.9) 20%,
+    rgba(255,200,100,0.5) 50%,
+    transparent 70%
+  );
+  box-shadow:
+    0 0 12px 4px rgba(255,240,180,0.7),
+    0 0 30px 12px rgba(255,210,130,0.4),
+    0 0 50px 20px rgba(255,180,90,0.2);
+  z-index: 5; opacity: 0;
+  pointer-events: none;
+}
+.box-orb.rise {
+  animation: orbRise 1.6s ease-out forwards;
+}
+@keyframes orbRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -15px) scale(1.1);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -60px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -160px) scale(0.5);
+  }
+}
+
+/* 内部空腔始终可见（无盖子遮挡） */
+.box-interior {
+  opacity: 1 !important;
+}
+/* --- Main Button --- */
+.btn-section { width: 100%; display: flex; justify-content: center; margin-bottom: 8px; }
+.btn-mandala {
+  position: relative; width: 160px; height: 160px;
+  border: none; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  transition: transform 0.2s ease;
+}
+.btn-mandala:active { transform: scale(0.95); }
+
+/* Mandala base rings */
+.mandala-rings {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 135px; height: 135px; pointer-events: none;
+}
+.mandala-ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(180,150,110,0.25);
+}
+.mandala-ring:nth-child(1) { width: 135px; height: 135px; }
+.mandala-ring:nth-child(2) { width: 110px; height: 110px; border-color: rgba(180,150,110,0.35); }
+.mandala-ring:nth-child(3) { width: 85px; height: 85px; border-color: rgba(180,150,110,0.3); }
+.mandala-ring:nth-child(4) { width: 60px; height: 60px; border-style: dashed; border-color: rgba(180,150,110,0.2); }
+
+/* Rune lines on mandala */
+.mandala-runes {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 125px; height: 125px; pointer-events: none;
+}
+.mandala-rune {
+  position: absolute; font-size: 12px; color: rgba(160,130,90,0.3);
+  font-family: 'ZCOOL XiaoWei', serif;
+}
+.mandala-rune:nth-child(1) { top: 5px; left: 50%; transform: translateX(-50%); }
+.mandala-rune:nth-child(2) { bottom: 5px; left: 50%; transform: translateX(-50%); }
+.mandala-rune:nth-child(3) { left: 5px; top: 50%; transform: translateY(-50%); }
+.mandala-rune:nth-child(4) { right: 5px; top: 50%; transform: translateY(-50%); }
+.mandala-rune:nth-child(5) { top: 20px; left: 18px; transform: rotate(-45deg); }
+.mandala-rune:nth-child(6) { top: 20px; right: 18px; transform: rotate(45deg); }
+.mandala-rune:nth-child(7) { bottom: 20px; left: 18px; transform: rotate(45deg); }
+.mandala-rune:nth-child(8) { bottom: 20px; right: 18px; transform: rotate(-45deg); }
+
+/* Mandala glow animation */
+.btn-mandala.glowing .mandala-rings {
+  animation: mandalaGlow 1.5s ease-out forwards;
+}
+@keyframes mandalaGlow {
+  0% { opacity: 1; }
+  30% { opacity: 1; filter: brightness(1.4); }
+  100% { opacity: 0.6; filter: brightness(1); }
+}
+.btn-mandala.glowing .mandala-ring {
+  animation: ringExpand 1.5s ease-out forwards;
+}
+@keyframes ringExpand {
+  0% { border-color: rgba(200,170,120,0.25); }
+  30% { border-color: rgba(220,190,140,0.6); }
+  100% { border-color: rgba(180,150,100,0.2); }
+}
+
+.btn-text-main {
+  font-family: 'Liu Jian Mao Cao', 'Ma Shan Zheng', 'STXingkai', 'KaiTi', cursive;
+  font-size: 26px; color: var(--ink-dark); letter-spacing: 4px;
+  line-height: 1.2; z-index: 2; pointer-events: none;
+  text-shadow: 1px 1px 0 rgba(200,170,130,0.3);
+}
+.btn-text-sub {
+  font-family: 'ZCOOL XiaoWei', 'KaiTi', 'STKaiti', serif;
+  font-size: 11px; color: var(--text-secondary); letter-spacing: 6px;
+  z-index: 2; pointer-events: none; margin-top: 2px;
+}
+
+/* 签条选中后 — 按钮区域呼吸震颤 + 环绕流光 */
+.btn-section.ready .btn-mandala {
+  animation: btnBreathe 3.5s ease-in-out infinite;
+}
+.btn-section.ready .mandala-rings {
+  animation: readyRingsGlow 3.5s ease-in-out infinite;
+}
+.btn-section.ready .mandala-ring {
+  animation: readyRingPulse 3.5s ease-in-out infinite;
+}
+.btn-section.ready .mandala-ring:nth-child(2) { animation-delay: 0.35s; }
+.btn-section.ready .mandala-ring:nth-child(3) { animation-delay: 0.7s; }
+.btn-section.ready .mandala-ring:nth-child(4) { animation-delay: 1.05s; }
+/* 外环发光增强 */
+.btn-section.ready .mandala-ring:nth-child(1) {
+  animation: readyRingGlowOuter 3.5s ease-in-out infinite;
+}
+.btn-section.ready .mandala-rune {
+  animation: readyRuneGlow 3.5s ease-in-out infinite;
+}
+.btn-section.ready .btn-text-main {
+  animation: textShimmer 3.5s ease-in-out infinite;
+}
+
+/* 取消选中 — 丝滑淡出 */
+.btn-section.ready-exit .btn-mandala,
+.btn-section.ready-exit .mandala-ring,
+.btn-section.ready-exit .mandala-rune,
+.btn-section.ready-exit .btn-text-main {
+  animation: none !important;
+}
+.btn-section.ready-exit .mandala-rings {
+  animation: none !important;
+  opacity: 0.8; filter: brightness(1);
+  transition: opacity 0.5s ease, filter 0.5s ease;
+}
+.btn-section.ready-exit .mandala-ring {
+  border-color: rgba(180,150,110,0.25); box-shadow: none;
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+.btn-section.ready-exit .mandala-rune {
+  color: rgba(160,130,90,0.3);
+  transition: color 0.5s ease;
+}
+.btn-section.ready-exit .btn-text-main {
+  text-shadow: 1px 1px 0 rgba(200,170,130,0.3);
+  transition: text-shadow 0.5s ease;
+}
+.btn-section.ready-exit .btn-mandala {
+  transform: scale(1);
+  transition: transform 0.5s ease;
+}
+
+/* 按钮整体轻微抬升 */
+@keyframes btnBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes readyRingsGlow {
+  0%, 100% { opacity: 0.8; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.2) drop-shadow(0 0 6px rgba(220,180,100,0.4)); }
+}
+@keyframes readyRingPulse {
+  0%, 100% { border-color: rgba(180,150,110,0.25); }
+  50% { border-color: rgba(230,195,130,0.6); }
+}
+/* 外环专用 — 更亮 + 光环 */
+@keyframes readyRingGlowOuter {
+  0%, 100% { border-color: rgba(180,150,110,0.25); box-shadow: none; }
+  50% { border-color: rgba(240,210,140,0.6); box-shadow: 0 0 16px 4px rgba(220,180,100,0.35), 0 0 32px 8px rgba(200,150,70,0.15); }
+}
+@keyframes readyRuneGlow {
+  0%, 100% { color: rgba(160,130,90,0.3); }
+  50% { color: rgba(210,175,120,0.55); }
+}
+@keyframes textShimmer {
+  0%, 100% { text-shadow: 1px 1px 0 rgba(200,170,130,0.3); }
+  50% { text-shadow: 1px 1px 0 rgba(220,195,150,0.55), 0 0 8px rgba(200,160,100,0.25); }
+}
+
+/* --- Bottom Quote --- */
+.quote-section {
+  width: 100%; text-align: center; padding: 0 10px; margin-top: auto;
+}
+.quote-text {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 13px; color: var(--text-subtle); letter-spacing: 1px;
+  line-height: 1.8; opacity: 0.8;
+  transition: opacity 0.6s ease;
+}
+
+/* ===== STATE 2: COUNTDOWN ===== */
+#state-countdown { justify-content: center; }
+
+/* Moon flash effect */
+.moon-flash {
+  position: fixed; top: 20px; right: 30px; z-index: 100; pointer-events: none;
+  width: 40px; height: 40px; opacity: 0;
+  background: radial-gradient(ellipse at 60% 40%, rgba(240,225,180,0.9) 0%, rgba(220,200,150,0.4) 40%, transparent 70%);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgba(240,220,160,0.6);
+}
+.moon-flash.animate {
+  animation: moonFlash 300ms ease-out forwards;
+}
+@keyframes moonFlash {
+  0% { opacity: 0; transform: scale(0.3); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* Particles container */
+.particles-layer {
+  position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  animation: particleRise 2.5s ease-out forwards;
+}
+.particle.gold {
+  background: radial-gradient(circle, rgba(220,190,130,0.9) 0%, rgba(200,160,100,0.4) 50%, transparent 100%);
+  box-shadow: 0 0 6px rgba(220,190,130,0.5);
+}
+.particle.lavender {
+  background: radial-gradient(circle, rgba(180,160,210,0.7) 0%, rgba(150,130,180,0.3) 50%, transparent 100%);
+  box-shadow: 0 0 6px rgba(170,150,200,0.4);
+}
+@keyframes particleRise {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+}
+
+/* Tunnel overlay */
+.tunnel-overlay {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  opacity: 0; transition: opacity 1s ease;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.tunnel-overlay.active { opacity: 0.35; }
+.tunnel-canvas {
+  width: 100%; height: 100%;
+}
+
+/* Countdown display */
+.countdown-display {
+  position: relative; z-index: 60; text-align: center;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.8s ease 0.6s, transform 0.8s ease 0.6s;
+}
+.countdown-display.visible { opacity: 1; transform: translateY(0); }
+
+.countdown-elapsed {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 18px; color: var(--text-primary); letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.countdown-remaining {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 18px; color: var(--text-secondary); letter-spacing: 2px;
+}
+.countdown-number {
+  font-family: 'ZCOOL QingKe HuangYou', 'ZCOOL XiaoWei', serif;
+  font-size: 26px; font-weight: bold;
+  display: inline-block;
+  animation: pendulum 2s ease-in-out infinite;
+  min-width: 80px; text-align: center;
+}
+@keyframes pendulum {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50% { transform: rotate(0.8deg); }
+}
+
+/* Narration text beside countdown */
+.narration-text {
+  position: relative; z-index: 60; text-align: center; margin-top: 16px;
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 13px; color: var(--text-subtle); letter-spacing: 2px;
+  opacity: 0.5; transition: opacity 0.6s ease;
+}
+
+/* ===== STATE 3: SUCCESS ===== */
+#state-success { justify-content: center; }
+
+.success-box-stage {
+  position: relative; width: 100%; height: 200px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+
+.success-text-group {
+  text-align: center; z-index: 10; margin-bottom: 20px;
+}
+.success-title {
+  font-family: 'Liu Jian Mao Cao', 'Ma Shan Zheng', 'STXingkai', cursive;
+  font-size: 32px; color: var(--ink-dark); letter-spacing: 6px;
+  margin-bottom: 6px;
+  animation: fadeInUp 0.8s ease forwards;
+}
+.success-subtitle {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 14px; color: var(--text-secondary); letter-spacing: 2px;
+  animation: fadeInUp 0.8s ease 0.2s forwards;
+  opacity: 0;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Close button - copper clasp style */
+.btn-close-section { width: 100%; display: flex; justify-content: center; }
+.btn-close {
+  position: relative; width: 140px; height: 50px;
+  background: linear-gradient(180deg, #b8975e 0%, #9b7a40 40%, #7a5c28 100%);
+  border: 2px solid #6b4f20; border-radius: 25px;
+  cursor: pointer; font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 16px; color: #f5efe0; letter-spacing: 4px;
+  box-shadow:
+    0 3px 8px rgba(60,30,10,0.35),
+    inset 0 1px 2px rgba(255,255,255,0.2),
+    inset 0 -2px 3px rgba(0,0,0,0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  outline: none; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-close:active { transform: scale(0.94); box-shadow: 0 1px 3px rgba(60,30,10,0.3); }
+.btn-close::before {
+  content: '';
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  width: 50px; height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(240,220,180,0.5), transparent);
+  border-radius: 2px;
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 429px) {
+  .app-container { border-left: 1px solid rgba(180,150,110,0.2); border-right: 1px solid rgba(180,150,110,0.2); }
+}
+
+@media (max-width: 360px) {
+  .plaque { width: 26px; min-width: 26px; height: 100px; }
+  .plaque-num { font-size: 14px; }
+  .plaque-unit { font-size: 10px; }
+  .plaque-list { gap: 5px; }
+  .btn-mandala { width: 140px; height: 140px; }
+  .btn-text-main { font-size: 22px; }
+  .box-stage { height: 170px; }
+  :root { --box-width: 150px; --box-height: 115px; --box-depth: 70px; }
+}
+
+@media (max-width: 380px) and (min-width: 361px) {
+  .plaque { width: 28px; min-width: 28px; height: 105px; }
+  .plaque-list { gap: 5px; }
+  .plaque-num { font-size: 15px; }
+  .plaque-unit { font-size: 10px; }
+}
+
+@media (min-width: 380px) and (max-width: 428px) {
+  .plaque { width: 32px; min-width: 32px; height: 115px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+
+  <!-- ===== STATE 1: INITIAL ===== -->
+  <div class="state active" id="state-initial">
+
+    <!-- Time Selection Plaques -->
+    <div class="plaque-section">
+      <h2 class="guide-heading">选择你想要穿越的时间</h2>
+      <div class="plaque-list" id="plaqueList">
+        <div class="plaque" data-seconds="5">
+          <span class="plaque-num">5</span><span class="plaque-unit">秒后</span>
+        </div>
+        <div class="plaque" data-seconds="10">
+          <span class="plaque-num">10</span><span class="plaque-unit">秒后</span>
+        </div>
+        <div class="plaque" data-seconds="30">
+          <span class="plaque-num">30</span><span class="plaque-unit">秒后</span>
+        </div>
+        <div class="plaque" data-seconds="60">
+          <span class="plaque-num">1</span><span class="plaque-unit">分钟后</span>
+        </div>
+        <div class="plaque" data-seconds="300">
+          <span class="plaque-num">5</span><span class="plaque-unit">分钟后</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Treasure Box -->
+    <div class="box-stage" id="boxStage">
+      <div class="box-aura"></div>
+      <div class="box-halo-ring"></div>
+      <div class="box-scene" id="boxScene">
+        <!-- Interior cavity -->
+        <div class="box-interior revealed" id="boxInner">
+          <div class="box-glow-crack"></div>
+        </div>
+        <!-- Floating orb -->
+        <div class="box-orb" id="boxOrb"></div>
+        <!-- Box body frame -->
+        <div class="box-body" id="boxBody">
+          <span class="box-sanskrit-tl">༄</span>
+          <span class="box-sanskrit-tr">ॐ</span>
+          <span class="box-sanskrit-bl">࿊</span>
+          <span class="box-sanskrit-br">ག</span>
+          <span class="box-body-text">月光宝盒</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Button -->
+    <div class="btn-section">
+      <button class="btn-mandala" id="btnMandala" aria-label="开启宝盒">
+        <div class="mandala-rings">
+          <div class="mandala-ring"></div>
+          <div class="mandala-ring"></div>
+          <div class="mandala-ring"></div>
+          <div class="mandala-ring"></div>
+        </div>
+        <div class="mandala-runes">
+          <span class="mandala-rune">時</span>
+          <span class="mandala-rune">空</span>
+          <span class="mandala-rune">月</span>
+          <span class="mandala-rune">光</span>
+          <span class="mandala-rune">乾</span>
+          <span class="mandala-rune">坤</span>
+          <span class="mandala-rune">陰</span>
+          <span class="mandala-rune">陽</span>
+        </div>
+        <span class="btn-text-main">菠萝菠萝蜜</span>
+        <span class="btn-text-sub">开 启 宝 盒</span>
+      </button>
+    </div>
+
+    <!-- Bottom Quote -->
+    <div class="quote-section">
+      <p class="quote-text" id="quoteText">时空有界，岁月无回，慎行穿梭，莫扰浮生。</p>
+    </div>
+  </div>
+
+  <!-- ===== STATE 2: COUNTDOWN ===== -->
+  <div class="state" id="state-countdown">
+    <div class="countdown-display" id="countdownDisplay">
+      <div class="countdown-elapsed">
+        已穿越&nbsp;<span class="countdown-number" id="countdownElapsed"></span>s
+      </div>
+      <div class="countdown-remaining">
+        剩余&nbsp;<span class="countdown-number" id="countdownRemaining"></span>s
+      </div>
+    </div>
+    <div class="narration-text" id="narrationText">前路漫漫，去而不返</div>
+  </div>
+
+  <!-- ===== STATE 3: SUCCESS ===== -->
+  <div class="state" id="state-success">
+    <div class="success-box-stage" id="successBoxStage">
+      <div class="box-aura"></div>
+      <div class="box-halo-ring"></div>
+      <div class="box-scene" id="successBoxScene">
+        <div class="box-interior revealed" id="successBoxInner">
+          <div class="box-glow-crack"></div>
+        </div>
+        <div class="box-orb rise" id="successBoxOrb"></div>
+        <div class="box-body" id="successBoxBody">
+          <span class="box-sanskrit-tl">༄</span>
+          <span class="box-sanskrit-tr">ॐ</span>
+          <span class="box-sanskrit-bl">࿊</span>
+          <span class="box-sanskrit-br">ག</span>
+          <span class="box-body-text">月光宝盒</span>
+        </div>
+      </div>
+    </div>
+    <div class="success-text-group">
+      <div class="success-title">穿越成功</div>
+      <div class="success-subtitle" id="successSubtitle">你已经穿越至 10.00 秒后</div>
+    </div>
+    <div class="btn-close-section">
+      <button class="btn-close" id="btnClose">关 闭 宝 盒</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Moon flash element -->
+<div class="moon-flash" id="moonFlash"></div>
+
+<!-- Particles layer -->
+<div class="particles-layer" id="particlesLayer"></div>
+
+<!-- Tunnel overlay -->
+<div class="tunnel-overlay" id="tunnelOverlay">
+  <canvas class="tunnel-canvas" id="tunnelCanvas"></canvas>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ==================== DOM REFS ====================
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  const stateInitial = $('#state-initial');
+  const stateCountdown = $('#state-countdown');
+  const stateSuccess = $('#state-success');
+  const plaqueList = $('#plaqueList');
+  const boxLid = $('#boxLid');
+  const boxInner = $('#boxInner');
+  const btnMandala = $('#btnMandala');
+  const quoteText = $('#quoteText');
+  const moonFlash = $('#moonFlash');
+  const particlesLayer = $('#particlesLayer');
+  const tunnelOverlay = $('#tunnelOverlay');
+  const tunnelCanvas = $('#tunnelCanvas');
+  const countdownDisplay = $('#countdownDisplay');
+  const countdownElapsed = $('#countdownElapsed');
+  const countdownRemaining = $('#countdownRemaining');
+  const narrationText = $('#narrationText');
+  const successSubtitle = $('#successSubtitle');
+  const btnClose = $('#btnClose');
+
+  // ==================== STATE ====================
+  let selectedSeconds = null;
+  let currentState = 'initial'; // 'initial' | 'countdown' | 'success'
+  let quoteIndex = 0;
+  let countdownInterval = null;
+  let narrationInterval = null;
+  let countdownStartTime = 0;
+  let countdownDuration = 0;
+  let tunnelAnimId = null;
+  let tunnelGeneration = 0;
+  let isTransitioning = false;
+
+  const QUOTES = [
+    '时空有界，岁月无回，慎行穿梭，莫扰浮生。',
+    '月引宝盒赴来日，浮生无折返之途。',
+    '前路可往，旧梦难寻，时空一择，终生不返。',
+    '月光引途向来日，自此山河不回头，一念奔赴，再无归期。',
+    '前路可至，往事永隔。'
+  ];
+
+  const NARRATIONS = [
+    '前路漫漫，去而不返',
+    '一念启程，再无归途',
+    '踏月而行，不见旧年'
+  ];
+
+  // ==================== HELPERS ====================
+  function formatDuration(totalSeconds) {
+    if (totalSeconds >= 60) {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      if (seconds === 0) {
+        return minutes === 1 ? '1分钟' : `${minutes}分钟`;
+      }
+      return `${minutes}分${seconds}秒`;
+    }
+    return `${totalSeconds.toFixed(2)}秒`;
+  }
+
+  // ==================== STATE TRANSITIONS ====================
+  function switchState(newState) {
+    currentState = newState;
+    stateInitial.classList.toggle('active', newState === 'initial');
+    stateCountdown.classList.toggle('active', newState === 'countdown');
+    stateSuccess.classList.toggle('active', newState === 'success');
+  }
+
+  // ==================== AUDIO ENGINE ====================
+  const AudioEngine = {
+    _ctx: null,
+
+    getCtx() {
+      if (!this._ctx) {
+        this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (this._ctx.state === 'suspended') {
+        this._ctx.resume();
+      }
+      return this._ctx;
+    },
+
+    /** Wooden click — short noise burst with fast decay */
+    playWoodClick() {
+      const ctx = this.getCtx();
+      const now = ctx.currentTime;
+      const duration = 0.06;
+
+      // Short noise burst
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / ctx.sampleRate;
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 80);
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1200;
+      filter.Q.value = 0.8;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(now);
+      source.stop(now + duration);
+    },
+
+    /** Ancient bell + chanting — low frequency sine with slow decay and harmonics */
+    playBellStart() {
+      const ctx = this.getCtx();
+      const now = ctx.currentTime;
+
+      // Main bell tone ~200Hz
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.value = 200;
+
+      const gain1 = ctx.createGain();
+      gain1.gain.setValueAtTime(0.25, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+
+      // Harmonic ~400Hz
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.value = 400;
+
+      const gain2 = ctx.createGain();
+      gain2.gain.setValueAtTime(0.1, now);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+
+      // Subtle higher harmonic ~600Hz
+      const osc3 = ctx.createOscillator();
+      osc3.type = 'sine';
+      osc3.frequency.value = 600;
+
+      const gain3 = ctx.createGain();
+      gain3.gain.setValueAtTime(0.05, now);
+      gain3.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+
+      osc1.connect(gain1);
+      osc2.connect(gain2);
+      osc3.connect(gain3);
+      gain1.connect(ctx.destination);
+      gain2.connect(ctx.destination);
+      gain3.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc3.start(now);
+      osc1.stop(now + 2.5);
+      osc2.stop(now + 2.0);
+      osc3.stop(now + 1.5);
+    },
+
+    /** Background chanting — low frequency sine with slow vibrato */
+    _chantOscs: [],
+    _chantGains: [],
+    startChanting() {
+      const ctx = this.getCtx();
+      const now = ctx.currentTime;
+
+      const frequencies = [110, 130, 165]; // Low drones
+      this._chantOscs = [];
+      this._chantGains = [];
+
+      frequencies.forEach((freq) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+
+        // Subtle vibrato via LFO
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.4; // Slow vibrato
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 3;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        lfo.start(now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.04, now + 1.0);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+
+        this._chantOscs.push(osc, lfo);
+        this._chantGains.push(gain);
+      });
+    },
+
+    stopChanting() {
+      const now = this.getCtx().currentTime;
+      this._chantGains.forEach((gain) => {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.8);
+      });
+      setTimeout(() => {
+        this._chantOscs.forEach((osc) => {
+          try { osc.stop(); } catch (e) { /* already stopped */ }
+        });
+        this._chantOscs = [];
+        this._chantGains = [];
+      }, 900);
+    },
+
+    /** Wind + star tinkle — filtered white noise + random high frequency pings */
+    _windSourceNodes: [],
+    _windGainNodes: [],
+    startTunnelAmbient() {
+      const ctx = this.getCtx();
+      const now = ctx.currentTime;
+      this._windSourceNodes = [];
+      this._windGainNodes = [];
+
+      // Wind: filtered white noise
+      const bufferSize = ctx.sampleRate * 3;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+
+      const windFilter = ctx.createBiquadFilter();
+      windFilter.type = 'bandpass';
+      windFilter.frequency.value = 400;
+      windFilter.Q.value = 0.3;
+
+      const windGain = ctx.createGain();
+      windGain.gain.setValueAtTime(0, now);
+      windGain.gain.linearRampToValueAtTime(0.03, now + 0.5);
+
+      noiseSource.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(ctx.destination);
+      noiseSource.start(now);
+      this._windSourceNodes.push(noiseSource);
+      this._windGainNodes.push(windGain);
+
+      // Periodic star tinkles
+      this._starInterval = setInterval(() => {
+        if (currentState !== 'countdown') return;
+        const tNow = ctx.currentTime;
+        const freq = 1800 + Math.random() * 2000;
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.04, tNow);
+        g.gain.exponentialRampToValueAtTime(0.001, tNow + 0.3);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(tNow);
+        osc.stop(tNow + 0.35);
+      }, 600 + Math.random() * 800);
+    },
+
+    stopTunnelAmbient() {
+      const now = this.getCtx().currentTime;
+      // Fade out all gain nodes
+      this._windGainNodes.forEach((gain) => {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.5);
+      });
+      // Stop source nodes after fade
+      const sources = this._windSourceNodes;
+      const gains = this._windGainNodes;
+      setTimeout(() => {
+        sources.forEach((src) => {
+          try { src.stop(); } catch (e) { /* already stopped */ }
+        });
+        this._windSourceNodes = [];
+        this._windGainNodes = [];
+      }, 600);
+      if (this._starInterval) {
+        clearInterval(this._starInterval);
+        this._starInterval = null;
+      }
+    },
+
+    /** Jade chime — high frequency sine with fast decay */
+    playSuccessChime() {
+      const ctx = this.getCtx();
+      const now = ctx.currentTime;
+
+      [1800, 2400, 3000, 3600].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const gain = ctx.createGain();
+        const startTime = now + i * 0.12;
+        gain.gain.setValueAtTime(0.18, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.9);
+      });
+    },
+
+    /** Box close thud — low frequency noise pulse */
+    playBoxClose() {
+      const ctx = this.getCtx();
+      const now = ctx.currentTime;
+      const duration = 0.15;
+
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / ctx.sampleRate;
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 40);
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 150;
+      filter.Q.value = 0.6;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(now);
+      source.stop(now + duration);
+    }
+  };
+
+  // ==================== PARTICLES ====================
+  function spawnParticles() {
+    const boxRect = document.querySelector('#boxStage, .box-stage').getBoundingClientRect();
+    const cx = boxRect.left + boxRect.width / 2;
+    const cy = boxRect.top + boxRect.height * 0.35;
+
+    const fragment = document.createDocumentFragment();
+    const totalParticles = 40;
+
+    for (let i = 0; i < totalParticles; i++) {
+      const particle = document.createElement('div');
+      particle.className = i % 3 === 0 ? 'particle lavender' : 'particle gold';
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 60 + Math.random() * 160;
+      const dx = Math.cos(angle) * distance;
+      const dy = -40 + Math.sin(angle) * distance - Math.random() * 100;
+      const size = 2 + Math.random() * 6;
+      const delay = Math.random() * 0.5;
+
+      particle.style.cssText = `
+        left: ${cx}px; top: ${cy}px;
+        width: ${size}px; height: ${size}px;
+        --dx: ${dx}px; --dy: ${dy}px;
+        animation-delay: ${delay}s;
+      `;
+      fragment.appendChild(particle);
+
+      // Auto-remove after animation
+      setTimeout(() => {
+        if (particle.parentNode) particle.parentNode.removeChild(particle);
+      }, 3000 + delay * 1000);
+    }
+
+    particlesLayer.appendChild(fragment);
+  }
+
+  // ==================== TUNNEL EFFECT (Canvas) ====================
+  let tunnelCtx = null;
+  let tunnelW = 0;
+  let tunnelH = 0;
+
+  function initTunnelCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = tunnelCanvas.getBoundingClientRect();
+    tunnelCanvas.width = rect.width * dpr;
+    tunnelCanvas.height = rect.height * dpr;
+    tunnelCtx = tunnelCanvas.getContext('2d');
+    tunnelCtx.scale(dpr, dpr);
+    tunnelW = rect.width;
+    tunnelH = rect.height;
+  }
+
+  function drawTunnelFrame(cx, cy, maxRadius, rotation, alpha) {
+    const ctx = tunnelCtx;
+    const width = tunnelW;
+    const height = tunnelH;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+
+    // Ink-wash style concentric rings
+    const ringCount = 12;
+    for (let i = ringCount; i >= 0; i--) {
+      const t = i / ringCount;
+      const radius = 30 + t * maxRadius;
+      const ringAlpha = alpha * (0.15 + 0.12 * Math.sin(t * Math.PI));
+      const hue = 35 + t * 15; // warm gold to pale
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation * (1 - t * 0.7) + i * 0.5);
+
+      ctx.beginPath();
+      // Draw an irregular ring (not perfect circle — ink style)
+      const segments = 60;
+      for (let s = 0; s <= segments; s++) {
+        const angle = (s / segments) * Math.PI * 2;
+        const rVar = radius + Math.sin(s * 7 + rotation * 2) * 3 + Math.cos(s * 3 + rotation) * 4;
+        const x = Math.cos(angle) * rVar;
+        const y = Math.sin(angle) * rVar;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `hsla(${hue}, 25%, 55%, ${ringAlpha})`;
+      ctx.lineWidth = 0.8 + Math.random() * 0.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Star trail dots along rings
+    for (let i = 0; i < 25; i++) {
+      const t = Math.random();
+      const radius = 40 + t * maxRadius * 0.9;
+      const angle = rotation * (0.3 + t * 0.5) + Math.random() * Math.PI * 2;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      const dotAlpha = alpha * (0.1 + Math.random() * 0.25);
+
+      ctx.beginPath();
+      ctx.arc(x, y, 0.8 + Math.random() * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,170,120,${dotAlpha})`;
+      ctx.fill();
+    }
+  }
+
+  function startTunnelAnimation() {
+    initTunnelCanvas();
+    const gen = ++tunnelGeneration;
+    let rotation = 0;
+    let alpha = 0;
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const maxRadius = Math.min(window.innerWidth, window.innerHeight) * 0.6;
+
+    function animate() {
+      // Bail if a newer tunnel instance has started
+      if (tunnelGeneration !== gen) return;
+      if (currentState !== 'countdown') {
+        // Fade out
+        alpha = Math.max(0, alpha - 0.015);
+        if (alpha <= 0) {
+          tunnelOverlay.classList.remove('active');
+          if (tunnelCtx) tunnelCtx.clearRect(0, 0, tunnelW, tunnelH);
+          tunnelAnimId = null;
+          return;
+        }
+      } else {
+        alpha = Math.min(0.35, alpha + 0.008);
+      }
+
+      rotation += 0.003;
+      drawTunnelFrame(cx, cy, maxRadius, rotation, alpha);
+      tunnelAnimId = requestAnimationFrame(animate);
+    }
+
+    tunnelOverlay.classList.add('active');
+    tunnelAnimId = requestAnimationFrame(animate);
+  }
+
+  function stopTunnelAnimation() {
+    // Increment generation so the current animate loop bails on next frame
+    const gen = ++tunnelGeneration;
+    // After fade-out time, do a hard cleanup in case the loop already exited
+    setTimeout(() => {
+      if (tunnelGeneration === gen) {
+        // Only clean if no newer tunnel started in between
+        if (tunnelAnimId) {
+          cancelAnimationFrame(tunnelAnimId);
+          tunnelAnimId = null;
+        }
+        tunnelOverlay.classList.remove('active');
+        if (tunnelCtx) tunnelCtx.clearRect(0, 0, tunnelW, tunnelH);
+      }
+    }, 1000);
+  }
+
+  // ==================== MOON FLASH ====================
+  function triggerMoonFlash() {
+    moonFlash.classList.remove('animate');
+    void moonFlash.offsetWidth; // Force reflow
+    moonFlash.classList.add('animate');
+  }
+
+  // ==================== BOX ANIMATION ====================
+  function openBox() {
+    // Show interior
+    boxInner.classList.add('revealed');
+    // Trigger orb rise
+    const orb = $('#boxOrb');
+    orb.classList.remove('rise');
+    void orb.offsetWidth;
+    orb.classList.add('rise');
+  }
+
+  function closeBox() {
+    boxInner.classList.remove('revealed');
+    const orb = $('#boxOrb');
+    orb.classList.remove('rise');
+  }
+
+  // ==================== COUNTDOWN ====================
+  function startCountdown() {
+    countdownStartTime = Date.now();
+    countdownDuration = selectedSeconds * 1000;
+    let narrationIdx = 0;
+
+    // Show countdown display
+    countdownDisplay.classList.add('visible');
+
+    // Update every 100ms
+    countdownInterval = setInterval(() => {
+      const elapsed = Date.now() - countdownStartTime;
+      const remaining = Math.max(0, countdownDuration - elapsed);
+      const elapsedSec = (elapsed / 1000).toFixed(2);
+      const remainingSec = (remaining / 1000).toFixed(2);
+
+      countdownElapsed.textContent = elapsedSec;
+      countdownRemaining.textContent = remainingSec;
+
+      if (remaining <= 0) {
+        completeCountdown();
+      }
+    }, 100);
+
+    // Rotate narration text every 3 seconds
+    narrationText.textContent = NARRATIONS[0];
+    narrationInterval = setInterval(() => {
+      narrationIdx = (narrationIdx + 1) % NARRATIONS.length;
+      narrationText.style.opacity = '0';
+      setTimeout(() => {
+        narrationText.textContent = NARRATIONS[narrationIdx];
+        narrationText.style.opacity = '0.5';
+      }, 600);
+    }, 3500);
+  }
+
+  function stopCountdown() {
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+    if (narrationInterval) {
+      clearInterval(narrationInterval);
+      narrationInterval = null;
+    }
+    countdownDisplay.classList.remove('visible');
+  }
+
+  function completeCountdown() {
+    stopCountdown();
+    AudioEngine.stopTunnelAmbient();
+    AudioEngine.stopChanting();
+    stopTunnelAnimation();
+    AudioEngine.playSuccessChime();
+
+    // Show success state
+    successSubtitle.textContent = `你已经穿越至 ${formatDuration(selectedSeconds)} 后`;
+    switchState('success');
+
+    // Reset countdown display
+    countdownElapsed.textContent = '0.00';
+    countdownRemaining.textContent = '0.00';
+  }
+
+  // ==================== INITIALIZE AUDIO CONTEXT ON FIRST INTERACTION ====================
+  function initAudio() {
+    AudioEngine.getCtx();
+  }
+
+  // ==================== EVENT HANDLERS ====================
+
+  // Plaque selection (toggle)
+  plaqueList.addEventListener('click', function(e) {
+    if (isTransitioning) return;
+    const plaque = e.target.closest('.plaque');
+    if (!plaque) return;
+
+    initAudio();
+    AudioEngine.playWoodClick();
+
+    if (plaque.classList.contains('selected')) {
+      plaque.classList.remove('selected');
+      selectedSeconds = null;
+    } else {
+      $$('.plaque').forEach(p => p.classList.remove('selected'));
+      plaque.classList.add('selected');
+      selectedSeconds = parseInt(plaque.dataset.seconds, 10);
+    }
+
+    updateBtnReadyState();
+  });
+
+  function updateBtnReadyState() {
+    const section = btnMandala.parentElement;
+    if (selectedSeconds !== null) {
+      section.classList.remove('ready-exit');
+      section.classList.add('ready');
+    } else if (section.classList.contains('ready')) {
+      section.classList.add('ready-exit');
+      setTimeout(() => {
+        section.classList.remove('ready', 'ready-exit');
+      }, 550);
+    }
+  }
+
+  // Main button click
+  btnMandala.addEventListener('click', function() {
+    if (isTransitioning) return;
+    if (currentState !== 'initial') return;
+    if (selectedSeconds === null) return;
+
+    isTransitioning = true;
+    initAudio();
+
+    // 1. Mandala glow
+    btnMandala.classList.add('glowing');
+    setTimeout(() => btnMandala.classList.remove('glowing'), 1600);
+
+    // 2. Moon flash
+    setTimeout(() => triggerMoonFlash(), 150);
+
+    // 3. Bell sound
+    AudioEngine.playBellStart();
+
+    // 4. Open box
+    setTimeout(() => openBox(), 400);
+
+    // 5. Spawn particles
+    setTimeout(() => spawnParticles(), 600);
+
+    // 6. Start chanting
+    setTimeout(() => AudioEngine.startChanting(), 800);
+
+    // 7. Start tunnel
+    setTimeout(() => startTunnelAnimation(), 1000);
+
+    // 8. Start tunnel ambient
+    setTimeout(() => AudioEngine.startTunnelAmbient(), 1200);
+
+    // 9. Switch to countdown state after animations
+    setTimeout(() => {
+      switchState('countdown');
+      startCountdown();
+      isTransitioning = false;
+    }, 1800);
+  });
+
+  // Close button
+  btnClose.addEventListener('click', function() {
+    if (isTransitioning) return;
+    if (currentState !== 'success') return;
+
+    isTransitioning = true;
+    initAudio();
+    AudioEngine.playBoxClose();
+
+    // Cycle quote
+    quoteIndex = (quoteIndex + 1) % QUOTES.length;
+    quoteText.style.opacity = '0';
+    setTimeout(() => {
+      quoteText.textContent = QUOTES[quoteIndex];
+      quoteText.style.opacity = '0.8';
+    }, 600);
+
+    // Reset initial box
+    closeBox();
+
+    // Switch back to initial
+    setTimeout(() => {
+      switchState('initial');
+      isTransitioning = false;
+    }, 400);
+  });
+
+  // ==================== RESIZE HANDLER ====================
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      if (currentState === 'countdown' && tunnelAnimId) {
+        // Restart tunnel with new dimensions
+        cancelAnimationFrame(tunnelAnimId);
+        tunnelAnimId = null;
+        startTunnelAnimation();
+      }
+    }, 300);
+  });
+
+  // ==================== INIT ====================
+  // Initialize empty countdown spans to avoid flash of hardcoded values
+  countdownElapsed.textContent = '';
+  countdownRemaining.textContent = '';
+  console.log('🌙 月光宝盒已就绪 — 菠萝菠萝蜜！');
+
+})();
+</script>
+</body>
+</html>
